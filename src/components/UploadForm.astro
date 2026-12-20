@@ -1,0 +1,190 @@
+---
+// Formulario de subida anónimo. Envía a /api/upload y recarga al éxito.
+---
+
+<details id="upload-details" class="upload">
+	<summary class="upload-summary">
+		<span class="prompt">&gt;_ nueva_exploración</span>
+		<span class="hint">[ abrir formulario ]</span>
+	</summary>
+	<form id="upload-form" enctype="multipart/form-data">
+		<label>
+			<span class="label">lugar / ubicación *</span>
+			<input name="location" maxlength="120" required placeholder="ej. silo de grano, tijuana" />
+		</label>
+		<label>
+			<span class="label">comentario</span>
+			<textarea name="comment" maxlength="500" rows="2" placeholder="cuenta qué encontraste..."></textarea>
+		</label>
+		<label class="file-drop" id="file-drop">
+			<input name="image" type="file" accept="image/*" required />
+			<span class="file-label" id="file-label">> seleccionar archivo o arrastrar imagen_</span>
+		</label>
+		<button type="submit">[ subir exploración ]</button>
+		<p id="status" role="status"></p>
+	</form>
+</details>
+
+<script>
+	const form = document.getElementById('upload-form') as HTMLFormElement;
+	const status = document.getElementById('status') as HTMLParagraphElement;
+	const fileInput = form.querySelector('input[type=file]') as HTMLInputElement;
+	const fileLabel = document.getElementById('file-label') as HTMLSpanElement;
+	const drop = document.getElementById('file-drop') as HTMLLabelElement;
+
+	fileInput.addEventListener('change', () => {
+		if (fileInput.files?.length) {
+			fileLabel.textContent = `> ${fileInput.files[0].name}`;
+			fileLabel.classList.add('loaded');
+		}
+	});
+
+	// drag & drop
+	drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('drag'); });
+	drop.addEventListener('dragleave', () => drop.classList.remove('drag'));
+	drop.addEventListener('drop', (e) => {
+		e.preventDefault();
+		drop.classList.remove('drag');
+		if (e.dataTransfer?.files.length) {
+			fileInput.files = e.dataTransfer.files;
+			fileInput.dispatchEvent(new Event('change'));
+		}
+	});
+
+	form.addEventListener('submit', async (e) => {
+		e.preventDefault();
+		const btn = form.querySelector('button') as HTMLButtonElement;
+		btn.disabled = true;
+		status.textContent = '> transmitiendo...';
+		status.className = 'busy';
+
+		try {
+			const res = await fetch('/api/upload', { method: 'POST', body: new FormData(form) });
+			const data = await res.json();
+			if (!res.ok) throw new Error(data.error || 'error al subir');
+			status.textContent = '> subido ✓';
+			status.className = 'ok';
+			setTimeout(() => location.reload(), 700);
+		} catch (err: any) {
+			status.textContent = `> error: ${err.message}`;
+			status.className = 'err';
+			btn.disabled = false;
+		}
+	});
+</script>
+
+<style>
+	.upload {
+		margin-top: 1.25rem;
+		border: 1px dashed var(--border);
+		background: var(--panel);
+	}
+	.upload[open] .upload-summary,
+	.upload-summary {
+		list-style: none;
+	}
+	.upload-summary {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding: 0.7rem 0.9rem;
+		cursor: pointer;
+		user-select: none;
+	}
+	.upload-summary::-webkit-details-marker {
+		display: none;
+	}
+	.upload[open] .upload-summary {
+		border-bottom: 1px dashed var(--border);
+	}
+	.prompt {
+		color: var(--green);
+	}
+	.hint {
+		color: var(--muted);
+		font-size: 0.75rem;
+	}
+	.upload-summary:hover .hint {
+		color: var(--accent);
+	}
+	.upload form {
+		display: flex;
+		flex-direction: column;
+		gap: 0.7rem;
+		padding: 0.9rem;
+	}
+	.upload label {
+		display: flex;
+		flex-direction: column;
+		gap: 0.3rem;
+	}
+	.label {
+		font-size: 0.75rem;
+		color: var(--muted);
+	}
+	input,
+	textarea {
+		background: var(--bg);
+		border: 1px solid var(--border);
+		color: var(--text);
+		padding: 0.55rem;
+		font-family: inherit;
+		font-size: 0.9rem;
+	}
+	input:focus,
+	textarea:focus {
+		outline: none;
+		border-color: var(--accent);
+		box-shadow: 0 0 0 1px var(--accent);
+	}
+	.file-drop {
+		border: 1px dashed var(--border);
+		padding: 0.9rem;
+		text-align: center;
+		cursor: pointer;
+		transition: border-color 0.15s, background 0.15s;
+	}
+	.file-drop input {
+		display: none;
+	}
+	.file-drop.drag,
+	.file-drop:hover {
+		border-color: var(--accent);
+		background: rgba(158, 138, 255, 0.05);
+	}
+	.file-label {
+		color: var(--muted);
+		font-size: 0.85rem;
+	}
+	.file-label.loaded {
+		color: var(--green);
+	}
+	button {
+		background: transparent;
+		border: 1px solid var(--accent);
+		color: var(--accent);
+		padding: 0.65rem;
+		font-family: inherit;
+		font-size: 0.95rem;
+		cursor: pointer;
+		letter-spacing: 0.05em;
+		transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+	}
+	button:hover:not(:disabled) {
+		background: var(--accent);
+		color: var(--bg);
+		box-shadow: 0 0 18px rgba(158, 138, 255, 0.4);
+	}
+	button:disabled {
+		opacity: 0.4;
+		cursor: not-allowed;
+	}
+	#status {
+		margin: 0;
+		font-size: 0.85rem;
+		min-height: 1.2em;
+	}
+	#status.busy { color: var(--muted); }
+	#status.ok { color: var(--green); }
+	#status.err { color: var(--red); }
+</style>

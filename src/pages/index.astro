@@ -1,0 +1,117 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PostCard from '../components/PostCard.astro';
+import UploadForm from '../components/UploadForm.astro';
+import { loadPosts } from '../lib/db';
+
+const posts = loadPosts();
+---
+
+<Layout title="UrbEx Board — Exploraciones Urbanas">
+	<header class="site-header">
+		<div class="header-inner">
+			<h1><a href="/">/urbex/<span class="blink">_</span></a></h1>
+			<nav>
+				<span class="stat">{posts.length} exploraciones</span>
+				<span class="stat online">● anónimo · sin registro</span>
+			</nav>
+		</div>
+	</header>
+
+	<main>
+		<UploadForm />
+
+		{posts.length === 0 ? (
+			<div class="empty">
+				<p class="empty-title">SIN SEÑAL</p>
+				<p>El tablero está vacío. Sé el primero en subir una exploración.</p>
+			</div>
+		) : (
+			<section class="grid">
+				{posts.map((post, i) => <PostCard post={post} no={i + 1} />)}
+			</section>
+		)}
+
+		<footer class="board-footer">
+			<p>no dejes huella · toma solo fotos · no te metes donde no debes</p>
+		</footer>
+	</main>
+</Layout>
+
+<style>
+	.site-header {
+		border-bottom: 1px solid var(--border);
+		background: rgba(21, 21, 24, 0.9);
+		backdrop-filter: blur(6px);
+		position: sticky;
+		top: 0;
+		z-index: 10;
+	}
+	.header-inner {
+		max-width: 1100px;
+		margin: 0 auto;
+		padding: 0.75rem 1rem;
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+	h1 {
+		margin: 0;
+		font-size: 1.5rem;
+		letter-spacing: -0.02em;
+	}
+	h1 a {
+		color: var(--accent);
+		text-decoration: none;
+		text-shadow: 0 0 12px rgba(158, 138, 255, 0.5);
+	}
+	h1 a:hover {
+		text-shadow: 0 0 20px rgba(158, 138, 255, 0.9);
+	}
+	.blink {
+		animation: blink 1.2s steps(1) infinite;
+	}
+	@keyframes blink {
+		50% { opacity: 0; }
+	}
+	nav {
+		display: flex;
+		gap: 1rem;
+		font-size: 0.8rem;
+		color: var(--muted);
+	}
+	.online {
+		color: var(--green);
+	}
+	main {
+		max-width: 1100px;
+		margin: 0 auto;
+		padding: 1rem;
+	}
+	.empty {
+		margin-top: 4rem;
+		text-align: center;
+		color: var(--muted);
+	}
+	.empty-title {
+		font-size: 2rem;
+		color: var(--border);
+		letter-spacing: 0.3em;
+		margin-bottom: 0;
+	}
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+		gap: 0.9rem;
+		margin-top: 1.25rem;
+	}
+	.board-footer {
+		margin: 2.5rem 0 1.5rem;
+		text-align: center;
+		color: #4a4a55;
+		font-size: 0.75rem;
+		letter-spacing: 0.08em;
+	}
+</style>

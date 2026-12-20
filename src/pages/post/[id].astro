@@ -1,0 +1,140 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getPost, loadPosts } from '../../lib/db';
+
+const id = Astro.params.id!;
+const post = getPost(id);
+
+if (!post) {
+	return Astro.rewrite('/404');
+}
+
+const date = new Date(post.createdAt).toLocaleString('es');
+const related = loadPosts().filter((p) => p.id !== id).slice(0, 4);
+---
+
+<Layout title={`${post.location} — UrbEx Board`}>
+	<main class="post-page">
+		<a href="/" class="back">&lt; volver al tablero</a>
+
+		<article class="post">
+			<div class="post-head">
+				<h1>{post.location}</h1>
+				<time>{date}</time>
+			</div>
+			<div class="img-frame">
+				<img src={`/uploads/${post.image}`} alt={post.location} class="full" />
+			</div>
+			{post.comment && <p class="comment">{post.comment}</p>}
+		</article>
+
+		{related.length > 0 && (
+			<section class="related">
+				<h2>&gt; otras exploraciones</h2>
+				<div class="related-grid">
+					{related.map((p) => (
+						<a href={`/post/${p.id}`} class="related-card" title={p.location}>
+							<img src={`/uploads/${p.image}`} alt={p.location} loading="lazy" />
+							<span>{p.location}</span>
+						</a>
+					))}
+				</div>
+			</section>
+		)}
+	</main>
+</Layout>
+
+<style>
+	.post-page {
+		max-width: 900px;
+		margin: 0 auto;
+		padding: 1rem;
+	}
+	.back {
+		color: var(--muted);
+		text-decoration: none;
+		font-size: 0.85rem;
+	}
+	.back:hover {
+		color: var(--accent);
+	}
+	.post {
+		margin-top: 0.75rem;
+		background: var(--panel);
+		border: 1px solid var(--border);
+		padding: 1rem;
+	}
+	.post-head {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 1rem;
+	}
+	h1 {
+		color: var(--accent);
+		margin: 0;
+		font-size: 1.4rem;
+		text-shadow: 0 0 14px rgba(158, 138, 255, 0.35);
+	}
+	time {
+		color: var(--muted);
+		font-size: 0.8rem;
+		flex-shrink: 0;
+	}
+	.img-frame {
+		margin: 1rem 0;
+		border: 1px solid var(--border);
+		background: #000;
+		line-height: 0;
+	}
+	.full {
+		width: 100%;
+		max-height: 75vh;
+		object-fit: contain;
+	}
+	.comment {
+		white-space: pre-wrap;
+		color: #b5b5c0;
+		margin-bottom: 0;
+	}
+	.related {
+		margin-top: 2rem;
+	}
+	.related h2 {
+		font-size: 0.9rem;
+		color: var(--muted);
+		font-weight: normal;
+		border-bottom: 1px dashed var(--border);
+		padding-bottom: 0.4rem;
+	}
+	.related-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+		gap: 0.7rem;
+	}
+	.related-card {
+		background: var(--panel);
+		border: 1px solid var(--border);
+		text-decoration: none;
+		overflow: hidden;
+		transition: border-color 0.15s;
+	}
+	.related-card:hover {
+		border-color: var(--border-hi);
+	}
+	.related-card img {
+		width: 100%;
+		height: 110px;
+		object-fit: cover;
+		display: block;
+	}
+	.related-card span {
+		display: block;
+		padding: 0.4rem 0.5rem;
+		color: var(--accent);
+		font-size: 0.75rem;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+</style>

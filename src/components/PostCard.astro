@@ -1,0 +1,111 @@
+---
+import type { Post } from '../lib/db';
+
+interface Props {
+	post: Post;
+	no: number;
+}
+const { post, no } = Astro.props;
+const date = new Date(post.createdAt).toLocaleDateString('es', {
+	year: 'numeric',
+	month: 'short',
+	day: 'numeric',
+	hour: '2-digit',
+	minute: '2-digit',
+});
+---
+
+<article class="card">
+	<a href={`/post/${post.id}`} class="img-wrap">
+		<span class="no">No.{String(no).padStart(4, '0')}</span>
+		<img src={`/uploads/${post.image}`} alt={post.location} loading="lazy" />
+	</a>
+	<div class="meta">
+		<a href={`/post/${post.id}`} class="location" title={post.location}>{post.location}</a>
+		<time>{date}</time>
+	</div>
+	{post.comment && <p class="comment">{post.comment}</p>}
+</article>
+
+<style>
+	.card {
+		background: var(--panel);
+		border: 1px solid var(--border);
+		display: flex;
+		flex-direction: column;
+		gap: 0;
+		transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+	}
+	.card:hover {
+		border-color: var(--border-hi);
+		transform: translateY(-2px);
+		box-shadow: 0 4px 20px rgba(158, 138, 255, 0.12);
+	}
+	.img-wrap {
+		position: relative;
+		display: block;
+		overflow: hidden;
+		background: #000;
+	}
+	.img-wrap img {
+		width: 100%;
+		height: 180px;
+		object-fit: cover;
+		display: block;
+		filter: saturate(0.85) contrast(1.05);
+		transition: filter 0.2s, transform 0.2s;
+	}
+	.card:hover .img-wrap img {
+		filter: saturate(1) contrast(1);
+		transform: scale(1.03);
+	}
+	.no {
+		position: absolute;
+		top: 6px;
+		left: 6px;
+		background: rgba(0, 0, 0, 0.75);
+		color: var(--accent);
+		font-size: 0.65rem;
+		padding: 2px 6px;
+		letter-spacing: 0.05em;
+		opacity: 0;
+		transition: opacity 0.15s;
+	}
+	.card:hover .no {
+		opacity: 1;
+	}
+	.meta {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 0.5rem;
+		padding: 0.5rem 0.6rem 0.15rem;
+		font-size: 0.78rem;
+	}
+	.location {
+		color: var(--accent);
+		text-decoration: none;
+		font-weight: bold;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.location:hover {
+		text-decoration: underline;
+	}
+	time {
+		color: var(--muted);
+		flex-shrink: 0;
+		font-size: 0.7rem;
+	}
+	.comment {
+		margin: 0;
+		padding: 0 0.6rem 0.6rem;
+		font-size: 0.82rem;
+		color: #b5b5c0;
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+</style>

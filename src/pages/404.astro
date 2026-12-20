@@ -1,0 +1,30 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="404 — UrbEx Board">
+	<main class="nf">
+		<pre class="glitch">[ 404 ]</pre>
+		<p>esta exploración no existe (o fue borrada)</p>
+		<p><a href="/" class="back">&lt; volver al tablero</a></p>
+	</main>
+</Layout>
+
+<style>
+	.nf {
+		text-align: center;
+		padding: 5rem 1rem;
+	}
+	.glitch {
+		font-size: 4rem;
+		color: var(--accent);
+		text-shadow: 0 0 24px rgba(158, 138, 255, 0.5);
+		margin: 0;
+	}
+	p {
+		color: var(--muted);
+	}
+	.back {
+		color: var(--accent);
+	}
+</style>
